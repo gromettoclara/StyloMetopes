@@ -1,13 +1,18 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <!-- Copyright © 2026 Yves Marcoux - Licence MIT -->
-<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
-  xmlns="http://www.tei-c.org/ns/1.0"
-  xmlns:t="http://www.tei-c.org/ns/1.0"
-  xmlns:m="http://www.w3.org/1998/Math/MathML"
-  xmlns:ym="http://www.marcouxmedias.com"
-  xmlns:xs="http://www.w3.org/2001/XMLSchema"
-  xpath-default-namespace="" xml:lang="fr-CA" xml:space="ignore"
-  exclude-result-prefixes="#all">
+<xsl:stylesheet
+    version="3.0"
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+    xmlns="http://www.tei-c.org/ns/1.0"
+    xmlns:t="http://www.tei-c.org/ns/1.0"
+    xmlns:m="http://www.w3.org/1998/Math/MathML"
+    xmlns:ym="http://www.marcouxmedias.com"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xpath-default-namespace=""
+    xml:lang="fr-CA"
+    xml:space="ignore"
+    exclude-result-prefixes="#all"
+>
 
   <xsl:template name="front">
     <front>
@@ -31,23 +36,27 @@
         </xsl:for-each>
         <xsl:for-each select="ym:mapPart($docMeta,'authors')/MetaMap">
           <p rend="author-aut">
-            <xsl:apply-templates select="ym:mapPart(.,'forename')"/>
+            <xsl:apply-templates select="ym:mapPart(.,'forename')" />
             <xsl:text> </xsl:text>
-            <xsl:apply-templates select="ym:mapPart(.,'surname')"/>
+            <xsl:apply-templates select="ym:mapPart(.,'surname')" />
           </p>
-          <xsl:for-each select="ym:mapPart(.,'affiliations')[self::MetaInlines]
-            | ym:mapPart(.,'affiliations')/MetaInlines">
+          <xsl:for-each
+                        select="ym:mapPart(.,'affiliations')[self::MetaInlines]
+            | ym:mapPart(.,'affiliations')/MetaInlines"
+                    >
             <p rend="authority_affiliation"><xsl:apply-templates /></p>
           </xsl:for-each>
         </xsl:for-each>
         <xsl:for-each select="ym:mapPart($docMeta,'translators')/MetaMap">
           <p rend="editor-trl">
-            <xsl:apply-templates select="ym:mapPart(.,'forename')"/>
+            <xsl:apply-templates select="ym:mapPart(.,'forename')" />
             <xsl:text> </xsl:text>
-            <xsl:apply-templates select="ym:mapPart(.,'surname')"/>
+            <xsl:apply-templates select="ym:mapPart(.,'surname')" />
           </p>
-          <xsl:for-each select="ym:mapPart(.,'affiliations')[self::MetaInlines]
-            | ym:mapPart(.,'affiliations')/MetaInlines">
+          <xsl:for-each
+                        select="ym:mapPart(.,'affiliations')[self::MetaInlines]
+            | ym:mapPart(.,'affiliations')/MetaInlines"
+                    >
             <p rend="authority_affiliation"><xsl:apply-templates /></p>
           </xsl:for-each>
         </xsl:for-each>
@@ -78,15 +87,21 @@
           </div>
       </xsl:if>
       <xsl:for-each select="$localizedContent">
-        <xsl:for-each select="ym:mapPart(.,'abstract')">
-          <div type="abstract" xml:lang="{ym:mapPart(../..,'lang')}">
+        <xsl:variable name="lc" select="."/>
+        <xsl:variable name="lcabstractlang" select="string(ym:mapPart($lc,'lang'))"/>
+        <xsl:for-each select="ym:mapPart($lc,'abstract')">
+            <xsl:variable name="lcabstractlang-code" select="concat(lower-case($lcabstractlang), '-', upper-case($lcabstractlang))"/>
+            <div type="abstract" xml:lang="{$lcabstractlang-code}">
             <p><xsl:apply-templates /></p>
           </div>
         </xsl:for-each>
-        <xsl:for-each select="ym:mapPart(.,'keywords')">
-          <div type="keywords" xml:lang="{ym:mapPart(../..,'lang')}">
+        <xsl:for-each select="ym:mapPart($lc, 'keywords')">
+          <xsl:variable name="lckwlang" select="ym:mapPart($lc, 'lang')"/>
+          <xsl:variable name="lckwlang-code" select="concat(lower-case($lckwlang), '-', upper-case($lckwlang))"/>
+          <div type="keywords" xml:lang="{$lckwlang-code}">
             <p><hi rend="bold">Mots-clés (<xsl:value-of
-                  select="ym:mapPart(../..,'lang')"/>) :</hi><xsl:text> </xsl:text>
+                                    select="ym:mapPart(../..,'lang')"
+                                />) :</hi><xsl:text> </xsl:text>
               <xsl:for-each select="*">
                 <xsl:if test="position() ne 1">, </xsl:if>
                 <xsl:apply-templates select="." />
@@ -96,11 +111,13 @@
       </xsl:for-each>
 
 <!-- funder & sponsor : -->
-      <xsl:for-each select="ym:mapPart(ym:mapPart($docMeta,'funder'),'organization')">
+      <xsl:for-each
+                select="ym:mapPart(ym:mapPart($docMeta,'funder'),'organization')"
+            >
         <div type="funder"><p><xsl:apply-templates /></p></div>
       </xsl:for-each>
       <xsl:for-each select="$laSponsDiv">
-        <div type="sponsor"><xsl:apply-templates select="*"/></div>
+        <div type="sponsor"><xsl:apply-templates select="*" /></div>
       </xsl:for-each>
 
 <!-- Ici les acknowledgements (2 sources possibles : $laAckDiv et le YAML,
